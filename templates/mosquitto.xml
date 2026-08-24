@@ -23,7 +23,7 @@ Configuration:
 - Create users with: mosquitto_passwd -c -b /config/passwords.mqtt &lt;user&gt; &lt;password&gt;
 - Enable auth in mosquitto.conf: allow_anonymous false + password_file /config/passwords.mqtt
 - Host networking: broker listens on 1883 by default (set listener in mosquitto.conf).</Description>
-  <Category>HomeAutomation:MQTT</Category>
+  <Category>Home Automation:MQTT</Category>
   <WebUI></WebUI>
   <TemplateURL>https://raw.githubusercontent.com/47Hunter47/mosquitto-unraid-ca/main/templates/mosquitto.xml</TemplateURL>
   <ExtraParams></ExtraParams>

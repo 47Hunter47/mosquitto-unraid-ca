@@ -10,7 +10,21 @@
   <Support>https://github.com/47Hunter47/mosquitto-unraid-ca/issues</Support>
   <Project>https://mosquitto.org/</Project>
   <Icon>https://raw.githubusercontent.com/47Hunter47/mosquitto-unraid-ca/main/icon.png</Icon>
-  <Overview>Official Eclipse Mosquitto 2.x image (continuously updated, last push 2026-06) with a minimal Unraid template: host networking and a single /config folder. Unlike cmccambridge/mosquitto-unraid (custom image frozen at 2.0.20 since 2024-11) or spants/mqtt (Mosquitto 1.x, unmaintained since 2020), this template always tracks the official upstream image. MQTT protocol 5, standard /config layout.</Overview>
+  <Overview>Official Eclipse Mosquitto 2.x image (continuously updated, last push 2026-06) with a minimal Unraid template: host networking and a single /config folder. Unlike cmccambridge/mosquitto-unraid (custom image frozen at 2.0.20 since 2024-11) or spants/mqtt (Mosquitto 1.x, unmaintained since 2020), this template always tracks the official upstream image. MQTT protocol 5, standard /config layout.
+
+USER MANAGEMENT (run in the Unraid terminal; replace &lt;user&gt; / &lt;pass&gt;):
+Add a user (passwords.mqtt does not exist yet):
+  docker exec Mosquitto sh -c "mosquitto_passwd -c -b /config/passwords.mqtt &lt;user&gt; '&lt;pass&gt;'"
+Add a user (file already exists):
+  docker exec Mosquitto sh -c "mosquitto_passwd -b /config/passwords.mqtt &lt;user&gt; '&lt;pass&gt;'"
+Change a user's password (same command, run again):
+  docker exec Mosquitto sh -c "mosquitto_passwd -b /config/passwords.mqtt &lt;user&gt; '&lt;newpass&gt;'"
+Remove a user:
+  sed -i '/^&lt;user&gt;:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt
+List users (names only):
+  cut -d: -f1 /mnt/user/appdata/Mosquitto/passwords.mqtt
+After ANY change: docker restart Mosquitto — the broker only re-reads the password file on restart.
+Note: the -c flag RECREATES the file and wipes all other users — only use it when the file does not exist yet. Password changes never affect existing clients until the restart.</Overview>
   <Description>Official Eclipse Mosquitto 2.x image, pre-configured for Unraid.
 
 Why this template:
@@ -20,7 +34,7 @@ Why this template:
 
 Configuration:
 - mosquitto.conf, passwords.mqtt and data/ live in /config (host: /mnt/user/appdata/Mosquitto by default).
-- Create users with: mosquitto_passwd -c -b /config/passwords.mqtt &lt;user&gt; &lt;password&gt;
+- Create users with: mosquitto_passwd -b /config/passwords.mqtt &lt;user&gt; &lt;password&gt; (see Overview for the full command set, incl. first-time creation with -c)
 - Enable auth in mosquitto.conf: allow_anonymous false + password_file /config/passwords.mqtt
 - Host networking: broker listens on 1883 by default (set listener in mosquitto.conf).</Description>
   <Category>Home Automation:MQTT</Category>

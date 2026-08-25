@@ -1,18 +1,34 @@
 <?xml version="1.0"?>
 <CommunityApplications>
   <Profile>
-    Maintainer repository for the Mosquitto (Eclipse Mosquitto 2.x) MQTT broker Docker template for Unraid. Uses the official, continuously updated eclipse-mosquitto image with a minimal Unraid layout (host networking, single /config folder) — unlike spants/mqtt (Mosquitto 1.x, unmaintained since 2020) or cmccambridge/mosquitto-unraid (custom image frozen at 2.0.20 since 2024-11). Supports MQTT protocol 5 (required by modern Home Assistant).
+    Maintainer repository for the Mosquitto (Eclipse Mosquitto 2.x) MQTT broker Docker template for Unraid. Uses the official, continuously updated eclipse-mosquitto image with a minimal Unraid layout (host networking, single /config folder). Supports MQTT protocol 5 (required by modern Home Assistant).
 
-    USER MANAGEMENT (run from the Unraid terminal, adjust the container name if yours differs):
-    Add a user (creates the hash and appends it to /config/passwords.mqtt):
-      docker run --rm --entrypoint sh eclipse-mosquitto:2 -c "mosquitto_passwd -b -c /tmp/pw <user> '<pass>' >/dev/null 2>&1; cat /tmp/pw" >> /mnt/user/appdata/Mosquitto/passwords.mqtt
-    Then fix ownership/permissions and restart:
-      chown 1883:1883 /mnt/user/appdata/Mosquitto/passwords.mqtt && chmod 600 /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto
-    Remove a user:
-      sed -i '/^<user>:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto
-    List users (names only):
+    HOW TO MANAGE USERS (no coding knowledge needed — just copy, replace, paste):
+    1. Open the Unraid main menu and click TERMINAL.
+    2. Copy the command below and paste it into the terminal (Ctrl+Shift+V or right-click).
+       Replace YOURNAME and YOURPASSWORD with your own values.
+       If your container has a different name than "Mosquitto", replace it there too.
+
+    ADD A NEW USER:
+      docker exec Mosquitto sh -c "mosquitto_passwd -b /config/passwords.mqtt YOURNAME 'YOURPASSWORD'"
+      (If the terminal says the file does not exist, use this version instead:
+       docker exec Mosquitto sh -c "mosquitto_passwd -c -b /config/passwords.mqtt YOURNAME 'YOURPASSWORD'")
+
+    CHANGE A USER'S PASSWORD:
+      Run the ADD command again with the same name and the new password.
+
+    REMOVE A USER:
+      sed -i '/^YOURNAME:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt
+
+    SEE ALL USERS:
       cut -d: -f1 /mnt/user/appdata/Mosquitto/passwords.mqtt
-    Notes: the broker reads /config/passwords.mqtt (bind-mounted from the Config Directory you chose at install) and only applies password changes after a restart. The -b flag of mosquitto_passwd reads the password from the command line (no interactive prompt); the -c flag (re)creates the file, so always append to the existing file instead of recreating it, or you will wipe other users.
+
+    3. After ANY change above, restart the container so it takes effect:
+      docker restart Mosquitto
+      (Or simply press the Restart button in the Docker tab of the Unraid web UI.)
+
+    WARNING: never run the ADD command with the -c flag when users already exist — it deletes all other users. Use -c only the very first time, when no password file exists yet.
+    After a restart, clients (e.g. Home Assistant) reconnect automatically; if one does not, restart that app.
   </Profile>
   <Icon>https://raw.githubusercontent.com/47Hunter47/mosquitto-unraid-ca/main/icon.png</Icon>
   <WebPage>https://github.com/47Hunter47/mosquitto-unraid-ca</WebPage>

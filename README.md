@@ -26,16 +26,29 @@ This template runs the official 2.x image with a standard `/config` layout and h
    persistence_location /config/data/
    ```
 
-3. Add a user (appends to the existing file — never use `-c` on the live file, it wipes other users):
+3. Add a user (run in the Unraid terminal — no coding knowledge needed, just copy, replace, paste):
 
    ```
-   docker run --rm --entrypoint sh eclipse-mosquitto:2 -c "mosquitto_passwd -b -c /tmp/pw iotuser 'your-password' >/dev/null 2>&1; cat /tmp/pw" >> /mnt/user/appdata/Mosquitto/passwords.mqtt
-   chown 1883:1883 /mnt/user/appdata/Mosquitto/passwords.mqtt && chmod 600 /mnt/user/appdata/Mosquitto/passwords.mqtt
+   docker exec Mosquitto sh -c "mosquitto_passwd -b /config/passwords.mqtt YOURNAME 'YOURPASSWORD'"
    ```
 
-4. Restart the container: `docker restart Mosquitto` (the broker only re-reads the password file on restart).
+   If the terminal says the file does not exist (first user only), use the `-c` version:
 
-   Remove a user: `sed -i '/^iotuser:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto`
+   ```
+   docker exec Mosquitto sh -c "mosquitto_passwd -c -b /config/passwords.mqtt YOURNAME 'YOURPASSWORD'"
+   ```
+
+   ⚠️ Never run the `-c` version again — it recreates the file and **deletes all other users**.
+
+4. Restart the container so the change takes effect (the broker only re-reads the password file on restart):
+
+   ```
+   docker restart Mosquitto
+   ```
+
+   Remove a user: `sed -i '/^YOURNAME:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto`
+
+   See all users: `cut -d: -f1 /mnt/user/appdata/Mosquitto/passwords.mqtt`
 
 ## Notes
 

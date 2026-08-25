@@ -26,13 +26,16 @@ This template runs the official 2.x image with a standard `/config` layout and h
    persistence_location /config/data/
    ```
 
-3. Create a user:
+3. Add a user (appends to the existing file — never use `-c` on the live file, it wipes other users):
 
    ```
-   docker exec -it MQTT sh -c "mosquitto_passwd -c -b /config/passwords.mqtt iotuser 'your-password'"
+   docker run --rm --entrypoint sh eclipse-mosquitto:2 -c "mosquitto_passwd -b -c /tmp/pw iotuser 'your-password' >/dev/null 2>&1; cat /tmp/pw" >> /mnt/user/appdata/Mosquitto/passwords.mqtt
+   chown 1883:1883 /mnt/user/appdata/Mosquitto/passwords.mqtt && chmod 600 /mnt/user/appdata/Mosquitto/passwords.mqtt
    ```
 
-4. Restart the container.
+4. Restart the container: `docker restart Mosquitto` (the broker only re-reads the password file on restart).
+
+   Remove a user: `sed -i '/^iotuser:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto`
 
 ## Notes
 

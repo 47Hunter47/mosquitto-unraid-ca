@@ -2,6 +2,17 @@
 <CommunityApplications>
   <Profile>
     Maintainer repository for the Mosquitto (Eclipse Mosquitto 2.x) MQTT broker Docker template for Unraid. Uses the official, continuously updated eclipse-mosquitto image with a minimal Unraid layout (host networking, single /config folder) — unlike spants/mqtt (Mosquitto 1.x, unmaintained since 2020) or cmccambridge/mosquitto-unraid (custom image frozen at 2.0.20 since 2024-11). Supports MQTT protocol 5 (required by modern Home Assistant).
+
+    USER MANAGEMENT (run from the Unraid terminal, adjust the container name if yours differs):
+    Add a user (creates the hash and appends it to /config/passwords.mqtt):
+      docker run --rm --entrypoint sh eclipse-mosquitto:2 -c "mosquitto_passwd -b -c /tmp/pw <user> '<pass>' >/dev/null 2>&1; cat /tmp/pw" >> /mnt/user/appdata/Mosquitto/passwords.mqtt
+    Then fix ownership/permissions and restart:
+      chown 1883:1883 /mnt/user/appdata/Mosquitto/passwords.mqtt && chmod 600 /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto
+    Remove a user:
+      sed -i '/^<user>:/d' /mnt/user/appdata/Mosquitto/passwords.mqtt && docker restart Mosquitto
+    List users (names only):
+      cut -d: -f1 /mnt/user/appdata/Mosquitto/passwords.mqtt
+    Notes: the broker reads /config/passwords.mqtt (bind-mounted from the Config Directory you chose at install) and only applies password changes after a restart. The -b flag of mosquitto_passwd reads the password from the command line (no interactive prompt); the -c flag (re)creates the file, so always append to the existing file instead of recreating it, or you will wipe other users.
   </Profile>
   <Icon>https://raw.githubusercontent.com/47Hunter47/mosquitto-unraid-ca/main/icon.png</Icon>
   <WebPage>https://github.com/47Hunter47/mosquitto-unraid-ca</WebPage>

@@ -26,24 +26,12 @@ Configuration:
   <Category>Home Automation:MQTT</Category>
   <WebUI></WebUI>
   <TemplateURL>https://raw.githubusercontent.com/47Hunter47/mosquitto-unraid-ca/main/templates/mosquitto.xml</TemplateURL>
-  <ExtraParams></ExtraParams>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
   <PostArgs>/usr/sbin/mosquitto -c /config/mosquitto.conf</PostArgs>
   <CPUset></CPUset>
   <Networking>
     <Mode>host</Mode>
   </Networking>
-  <Data>
-    <Volume>
-      <HostDir>/mnt/user/appdata/Mosquitto</HostDir>
-      <ContainerDir>/config</ContainerDir>
-      <Mode>rw</Mode>
-    </Volume>
-  </Data>
-  <Environment>
-    <Variable>
-      <Value>Europe/Istanbul</Value>
-      <Name>TZ</Name>
-    </Variable>
-  </Environment>
-  <Config Name="Config Directory" Target="/config" Default="/mnt/user/appdata/Mosquitto" Mode="rw" Description="Host Directory: mosquitto.conf, passwords.mqtt, data/">/mnt/user/appdata/Mosquitto</Config>
+  <Config Name="Config Directory" Target="/config" Default="/mnt/user/appdata/Mosquitto" Mode="rw" Type="Path" Display="always" Required="false" Mask="false" Description="Host directory: mosquitto.conf, passwords.mqtt, data/"/>
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Type="Variable" Display="advanced" Required="false" Mask="false" Description="Container timezone (TZ environment variable)"/>
 </Container>
